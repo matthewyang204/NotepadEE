@@ -632,7 +632,9 @@ root.config(menu=menu)
 
 file_menu = tk.Menu(menu, tearoff=0)
 menu.add_cascade(label="File", menu=file_menu)
-file_menu.add_command(label="New", command=newWindow)
+file_menu.add_command(label="New", command=new_file_event)
+if not platform.system() == "Windows":
+    file_menu.add_command(label="New Window", command=newWindow)
 file_menu.add_command(label="Open...", command=open_file_v2)
 file_menu.add_command(label="Save", command=save_file2)
 file_menu.add_command(label="Save as...", command=save_as)
