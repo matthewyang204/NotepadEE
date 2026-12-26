@@ -526,10 +526,13 @@ def newWindow(event=None):
     elif platform.system() == "Linux":
         nw.Linux()
     elif platform.system() == "Windows":
-        new_file()
-        common.save_encoding.set(common.default_encoding.get())
+        new_file_event()
     else:
         raise platformError("There is no newWindow function available for your platform.")
+
+def new_file_event(event=None):
+    new_file()
+    common.save_encoding.set(common.default_encoding.get())
 
 def exit_handler(event=None):
     printlog("Telling user to save file before exit...")
