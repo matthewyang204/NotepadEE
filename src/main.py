@@ -735,13 +735,13 @@ else:
     root.bind_all("<Control-w>", exit_handler)
 
 if platform.system() == "Darwin":
-    root.bind_all('<Command-n>', newWindow)
+    root.bind_all('<Command-n>', new_file_event)
     root.bind_all('<Command-N>', newWindow)
     root.bind_all('<Command-o>', open_file_v2)
     root.bind_all('<Command-s>', save_file)
     root.bind_all('<Command-S>', save_as)
 else:
-    root.bind_all('<Control-n>', newWindow)
+    root.bind_all('<Control-n>', new_file_event)
     root.bind_all('<Control-N>', newWindow)
     root.bind_all('<Control-o>', open_file_v2)
     root.bind_all('<Control-s>', save_file)
