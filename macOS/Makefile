@@ -17,6 +17,7 @@ all: build
 
 build: check-config
 	@set -e; \
+	rm -rf "$(APP_BUNDLE)"; \
 	spellchecker_resources="$$(python3 -c 'import os, spellchecker; print(os.path.join(os.path.dirname(spellchecker.__file__), "resources"))')"; \
 	test -d "$$spellchecker_resources" || { echo "pyspellchecker resources were not found." >&2; exit 1; }; \
 	ARCH="$(ARCH)" nuitka --standalone --output-dir=dist \
