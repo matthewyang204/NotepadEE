@@ -106,7 +106,8 @@ else
 fi
 
 if printf '%s\n' "$@" | grep -q -- "--patch-stock-python"; then
-    printf "Patching stock macOS Python Tcl..."
-    curl -L https://archive.org/download/misc-objects-storage/notepadee/tcl-tk-compile-macOS/patch-stock-python/0001-Patch-tcl-tk.patch | patch -p1
     echo "done"
+    printf "Patching stock macOS Python Tcl/Tk..."
+    TK_VERSION="${TK_VERSION:-8.6.18}"
+    find "dist/Notepad==.app" -type f \( -name '*.tcl' -o -name 'init.tcl' \) -exec sed -i '' -E "s/(package require -exact (Tcl|Tk) +)[0-9]+\.[0-9]+\.[0-9]+/\1$TK_VERSION/g" {} +
 fi
