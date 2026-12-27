@@ -195,6 +195,7 @@ nuitka-crash-report.xml
 
 # Configure files
 .configured
+.configured.mk
 
 # IDE junk
 .idea/

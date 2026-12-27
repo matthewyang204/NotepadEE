@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+version="$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')"
+if [[ "$version" == "3.4" || "$version" == "3.5" ]]; then
+    requirements=requirements-3.4.txt
+else
+    requirements=requirements.txt
+fi
+
+python3 -c 'import tkinter, idlelib' || {
+    echo "Python 3 must include tkinter and idlelib." >&2
+    exit 1
+}
+
+gettext_prefix=""
+tcl_tk_prefix=""
+for arg in "$@"; do
+    case "$arg" in
+        --gettext=*) gettext_prefix="${arg#--gettext=}" ;;
+        --tcl-tk=*) tcl_tk_prefix="${arg#--tcl-tk=}" ;;
+    esac
+done
+
+if [[ -z "$gettext_prefix" ]]; then
+    if command -v brew >/dev/null 2>&1; then
+        gettext_prefix="$(brew --prefix gettext 2>/dev/null || true)"
+    fi
+    if [[ -z "$gettext_prefix" && -x /opt/gettext/bin/gettext ]]; then
+        gettext_prefix=/opt/gettext
+    elif [[ -z "$gettext_prefix" && -x /usr/local/bin/gettext ]]; then
+        gettext_prefix=/usr/local
+    fi
+fi
+if [[ -z "$gettext_prefix" || ! -x "$gettext_prefix/bin/gettext" ]]; then
+    echo "gettext not found. Install it with Homebrew or pass --gettext=PREFIX." >&2
+    exit 1
+fi
+
+if [[ -z "$tcl_tk_prefix" ]] && command -v brew >/dev/null 2>&1; then
+    tcl_tk_prefix="$(brew --prefix tcl-tk@8 2>/dev/null || brew --prefix tcl-tk 2>/dev/null || true)"
+fi
+if [[ -z "$tcl_tk_prefix" && -x /opt/tcl-tk/bin/tclsh8.6 ]]; then
+    tcl_tk_prefix=/opt/tcl-tk
+elif [[ -z "$tcl_tk_prefix" && -x /usr/local/bin/tclsh8.6 ]]; then
+    tcl_tk_prefix=/usr/local
+fi
+if [[ -z "$tcl_tk_prefix" || ! -d "$tcl_tk_prefix/lib" ]]; then
+    echo "Tcl/Tk 8.6 not found. Install it with Homebrew or pass --tcl-tk=PREFIX." >&2
+    exit 1
+fi
+
+echo "Installing Python build requirements from $requirements..."
+python3 -m pip install --upgrade -r "$requirements"
+python3 -c 'import os, spellchecker; assert os.path.isdir(os.path.join(os.path.dirname(spellchecker.__file__), "resources"))' || {
+    echo "pyspellchecker resources were not installed correctly." >&2
+    exit 1
+}
+
+printf 'GETTEXT_PREFIX := %s\nTCL_TK_PREFIX := %s\n' \
+    "$gettext_prefix" "$tcl_tk_prefix" > .configured.mk
+touch .configured
+echo "Configuration complete. Run make to build."

@@ -17,13 +17,15 @@ All of the prebuilt binaries provided in the README support macOS Catalina or ne
 - Self-signed signature
 - Name of signature is "Matthew Yang"
 
-# Prebuild requirements
-- Python 3.4 - 3.12
-- make installed
-- `configure` script will automatically install Python packages
+# Build requirements
+- macOS with Python 3.4 or newer, `make`, gettext, and Tcl/Tk 8.6
+- `configure` installs the Python packages listed in this directory's requirements file
 
 # Build instructions
-1. Clone the repository and navigate to the macOS folder inside of it
-2. Run `chmod +x autogen.sh` to give the script execute permissions.
-3. Run `./autogen.sh --arch=<x86_64 or arm64>` to automatically configure and build. Note that --arch is optional and if you only want to compile for your machine's native architecture, just run `./autogen.sh`.
-4. After you're done compiling, you can use `sudo make install` to install.
+1. Clone the repository and navigate to its `macOS` directory.
+2. Run `./autogen.sh` to configure and build for the host architecture, or pass `--arch=x86_64` or `--arch=arm64`.
+3. Install the completed app with `sudo make install`.
+
+The macOS build uses its own Makefile, configure script, dependencies, and assets. It builds the shared application source directly and does not copy or patch the Linux build files. The post-build step still adjusts the Nuitka app bundle to place Tcl/Tk files and helper scripts in the expected locations.
+
+To configure nonstandard dependency locations, pass `--gettext=PREFIX` and/or `--tcl-tk=PREFIX` to `./autogen.sh`. Use `./autogen.sh clean` to remove build output or `./autogen.sh rebuild` to configure and build from scratch.
