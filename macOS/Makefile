@@ -1,11 +1,8 @@
 APP_NAME := Notepad==
 APP_BUNDLE := dist/$(APP_NAME).app
 SOURCE := ../src/$(APP_NAME).py
-VERSION := 5.4.2
-ARCH ?= $(shell uname -m)
 
 GETTEXT_PREFIX ?= /opt/gettext
-TCL_TK_PREFIX ?= /opt/tcl-tk
 -include .configured.mk
 
 export LDFLAGS := -L$(GETTEXT_PREFIX)/lib -lintl
@@ -19,18 +16,17 @@ build: check-config
 	@set -e; \
 	spellchecker_resources="$$(python3 -c 'import os, spellchecker; print(os.path.join(os.path.dirname(spellchecker.__file__), "resources"))')"; \
 	test -d "$$spellchecker_resources" || { echo "pyspellchecker resources were not found." >&2; exit 1; }; \
-	ARCH="$(ARCH)" nuitka --standalone --output-dir=dist \
-		--include-module=tkinter \
-		--include-data-dir="$$spellchecker_resources=spellchecker/resources" \
-		--enable-plugin=tk-inter \
-		--tcl-library-dir="$(TCL_TK_PREFIX)/lib" \
-		--tk-library-dir="$(TCL_TK_PREFIX)/lib" \
-		--macos-create-app-bundle \
-		--macos-target-arch="$(ARCH)" \
-		--macos-app-icon=Notepad.png \
-		--macos-app-name="$(APP_NAME)" \
-		--macos-signed-app-name=com.matthewyang.NotepadEE \
-		--macos-app-version="$(VERSION)" \
+	mkdir -p build; \
+	sips -s format icns Notepad.png --out build/Notepad.icns >/dev/null; \
+	python3 -m PyInstaller --noconfirm --clean \
+		--distpath dist --workpath build/work --specpath build \
+		--windowed --name "$(APP_NAME)" \
+		--icon build/Notepad.icns \
+		--osx-bundle-identifier com.matthewyang.NotepadEE \
+		--add-data "$$spellchecker_resources:spellchecker/resources" \
+		--hidden-import=tkinter \
+		--hidden-import=spellchecker \
+		--collect-submodules=spellchecker \
 		"$(SOURCE)"
 	$(MAKE) post-build
 
@@ -38,25 +34,9 @@ check-config:
 	@test -f .configured || { echo "Run ./configure before building." >&2; exit 1; }
 
 post-build:
-	@test -d "$(APP_BUNDLE)/Contents/MacOS" || { echo "Nuitka did not create $(APP_BUNDLE)." >&2; exit 1; }
-	mkdir -p "$(APP_BUNDLE)/Contents/Resources"
-	@for directory in tk-files tcl-files; do \
-		macos_dir="$(APP_BUNDLE)/Contents/MacOS/$$directory"; \
-		resources_dir="$(APP_BUNDLE)/Contents/Resources/$$directory"; \
-		if [ -d "$$macos_dir" ]; then \
-			mv "$$macos_dir" "$$resources_dir"; \
-		elif [ ! -d "$$resources_dir" ]; then \
-			echo "Nuitka did not bundle $$directory." >&2; exit 1; \
-		fi; \
-	done
-	@test -d "$(APP_BUNDLE)/Contents/Resources/tcl-files/tcl8.6" || { echo "Bundled Tcl 8.6 files are missing." >&2; exit 1; }
-	@test -d "$(APP_BUNDLE)/Contents/Resources/tk-files/tk8.6" || { echo "Bundled Tk 8.6 files are missing." >&2; exit 1; }
+	@test -d "$(APP_BUNDLE)/Contents/MacOS" || { echo "PyInstaller did not create $(APP_BUNDLE)." >&2; exit 1; }
 	cp Info.plist "$(APP_BUNDLE)/Contents/Info.plist"
-	cd "$(APP_BUNDLE)/Contents/MacOS" && \
-		ln -sfn ../Resources/tk-files tk-files && \
-		ln -sfn ../Resources/tcl-files tcl-files && \
-		ln -sfn ../Resources/tcl-files/tcl8.6 tcl8.6 && \
-		ln -sfn ../Resources/tk-files/tk8.6 tk8.6
+	cp build/Notepad.icns "$(APP_BUNDLE)/Contents/Resources/Icons.icns"
 	cp -R scripts "$(APP_BUNDLE)/Contents/Resources/"
 	chmod +x "$(APP_BUNDLE)"/Contents/Resources/scripts/*
 
@@ -73,7 +53,7 @@ uninstall-upgrade:
 
 clean:
 	rm -rf dist build
-	rm -f "$(APP_NAME).spec" nuitka-crash-report*.xml
+	rm -f "$(APP_NAME).spec"
 
 dist: clean
 	tar -czf NotepadEE-macOS-src.tar.gz --exclude=dist --exclude=build .

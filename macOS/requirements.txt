@@ -1,5 +1,5 @@
 tk
-nuitka==2.8.10
+pyinstaller
 imageio
 setuptools
 pyyaml

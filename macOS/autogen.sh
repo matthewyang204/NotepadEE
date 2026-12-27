@@ -31,11 +31,5 @@ case "$arch" in
         ;;
 esac
 
-./configure "$@"
-
-if printf '%s\n' "$@" | grep -q -- "--patch-stock-python"; then
-    printf "Patching stock macOS Python Tcl..."
-    curl -L https://archive.org/download/misc-objects-storage/notepadee/tcl-tk-compile-macOS/patch-stock-python/0001-Patch-tcl-tk.patch | patch -p1
-    echo "done"
-fi
-make ARCH="$arch"
+arch -"$arch" ./configure "$@"
+arch -"$arch" make

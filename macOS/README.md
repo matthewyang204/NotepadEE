@@ -26,6 +26,6 @@ All of the prebuilt binaries provided in the README support macOS Catalina or ne
 2. Run `./autogen.sh` to configure and build for the host architecture, or pass `--arch=x86_64` or `--arch=arm64`.
 3. Install the completed app with `sudo make install`.
 
-The macOS build uses its own Makefile, configure script, dependencies, and assets. It builds the shared application source directly and does not copy or patch the Linux build files. The post-build step still adjusts the Nuitka app bundle to place Tcl/Tk files and helper scripts in the expected locations.
+The macOS build uses its own Makefile, configure script, dependencies, and assets. PyInstaller collects the app's Python and Tcl/Tk runtime; the post-build step adds the app metadata, icon, and helper scripts.
 
 To configure nonstandard dependency locations, pass `--gettext=PREFIX` and/or `--tcl-tk=PREFIX` to `./autogen.sh`. Use `./autogen.sh clean` to remove build output or `./autogen.sh rebuild` to configure and build from scratch.

@@ -186,9 +186,6 @@ __pycache__/
 ._*
 *DS_Store
 
-# Nuitka annoyances
-nuitka-crash-report.xml
-
 # GNU nano annoyances
 *.swp
 *.save
