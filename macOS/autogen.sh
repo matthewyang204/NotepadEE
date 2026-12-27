@@ -32,6 +32,7 @@ case "$arch" in
 esac
 
 ./configure "$@"
+make ARCH="$arch"
 
 if printf '%s\n' "$@" | grep -q -- "--patch-stock-python"; then
     printf "Patching stock macOS Python Tcl..."
