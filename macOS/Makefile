@@ -18,14 +18,21 @@ all: build
 build: check-config
 	@set -e; \
 	rm -rf "$(APP_BUNDLE)"; \
+	tcl_tk_library_dir="$$(pwd)/build/tcl-tk/lib"; \
+	rm -rf "$$tcl_tk_library_dir"; \
+	mkdir -p "$$(dirname "$$tcl_tk_library_dir")"; \
+	cp -RL "$(TCL_TK_PREFIX)/lib" "$$(dirname "$$tcl_tk_library_dir")/"; \
+	chmod -R u+w "$$tcl_tk_library_dir"; \
 	spellchecker_resources="$$(python3 -c 'import os, spellchecker; print(os.path.join(os.path.dirname(spellchecker.__file__), "resources"))')"; \
 	test -d "$$spellchecker_resources" || { echo "pyspellchecker resources were not found." >&2; exit 1; }; \
+	test -d "$$tcl_tk_library_dir/tcl8.6" || { echo "Tcl 8.6 files were not found." >&2; exit 1; }; \
+	test -d "$$tcl_tk_library_dir/tk8.6" || { echo "Tk 8.6 files were not found." >&2; exit 1; }; \
 	ARCH="$(ARCH)" nuitka --standalone --output-dir=dist \
 		--include-module=tkinter \
 		--include-data-dir="$$spellchecker_resources=spellchecker/resources" \
 		--enable-plugin=tk-inter \
-		--tcl-library-dir="$(TCL_TK_PREFIX)/lib" \
-		--tk-library-dir="$(TCL_TK_PREFIX)/lib" \
+		--tcl-library-dir="$$tcl_tk_library_dir" \
+		--tk-library-dir="$$tcl_tk_library_dir" \
 		--macos-create-app-bundle \
 		--macos-target-arch="$(ARCH)" \
 		--macos-app-icon=Notepad.png \
