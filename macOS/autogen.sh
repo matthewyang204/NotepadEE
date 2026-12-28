@@ -35,8 +35,8 @@ fi
 
 # First copy files from the Linux section of the repository
 echo "Copying files..."
-cp -R -v ../Linux/* ./
 cp -R -v ../src ./
+cp ../Linux/Notepad.png ./
 echo "done"
 
 # Debugging exit to check if files have been properly copied
@@ -44,25 +44,14 @@ echo "done"
 # exit 0
 
 # Patch the files
-echo "Patching files..."
-echo "Removing dpinstall..."
-rm dpinstall
-echo "Removing resources"
-rm -rf resources
-echo "Patching configure script..."
-rm configure
+echo "Setting up build files..."
+echo "Copying configure script..."
 cp patches/configure ./
-echo "Patching Makefile..."
-rm Makefile
+echo "Copying Makefile..."
 cp patches/Makefile ./
-echo "Patching the requirements..."
-rm requirements.txt
+echo "Copying requirements..."
 cp patches/requirements.txt ./
-rm requirements-3.4.txt
 cp patches/requirements-3.4.txt ./
-echo "Patching the README..."
-rm README.md
-cp patches/README.md ./
 echo "done"
 
 # Debugging exit to check if files have been properly patched
