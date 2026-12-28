@@ -98,33 +98,39 @@ common.default_encoding.trace_add("write", write_settings2)
 
 if syntaxHighlighting:
     try:
-        cdg = ic.ColorDelegator()
-        cdg.prog = re.compile(r'\b(?P<MYGROUP>tkinter)\b|' + ic.make_pat().pattern, re.S)
-        cdg.idprog = re.compile(r'\s+(\w+)', re.S)
+        try:
+            cdg = ic.ColorDelegator()
+            cdg.prog = re.compile(r'\b(?P<MYGROUP>tkinter)\b|' + ic.make_pat().pattern, re.S)
+            cdg.idprog = re.compile(r'\s+(\w+)', re.S)
 
-        cdg.tagdefs['MYGROUP'] = {'foreground': '#7F7F7F', 'background': ''}
-        
-        # For platforms with malfunctioning idlelibs, force the standard colors
-        if platform.system() == "Darwin":
-            cdg.tagdefs['COMMENT']    = {'foreground': '#dd0000', 'background': ''}  # red
-            cdg.tagdefs['KEYWORD']    = {'foreground': '#F2A061', 'background': ''}  # orange
-            cdg.tagdefs['BUILTIN']    = {'foreground': '#900090', 'background': ''}  # purple
-            cdg.tagdefs['STRING']     = {'foreground': '#00aa00', 'background': ''}  # green
-            cdg.tagdefs['DEFINITION'] = {'foreground': '#000000', 'background': ''}  # black
-    except AttributeError:
-        cdg = ic.ColorDelegator()
-        cdg.prog = re.compile(r'\b(?P<MYGROUP>tkinter)\b|' + ic.make_pat(), re.S)
-        cdg.idprog = re.compile(r'\s+(\w+)', re.S)
+            cdg.tagdefs['MYGROUP'] = {'foreground': '#7F7F7F', 'background': ''}
+            
+            # For platforms with malfunctioning idlelibs, force the standard colors
+            if platform.system() == "Darwin":
+                cdg.tagdefs['COMMENT']    = {'foreground': '#dd0000', 'background': ''}  # red
+                cdg.tagdefs['KEYWORD']    = {'foreground': '#F2A061', 'background': ''}  # orange
+                cdg.tagdefs['BUILTIN']    = {'foreground': '#900090', 'background': ''}  # purple
+                cdg.tagdefs['STRING']     = {'foreground': '#00aa00', 'background': ''}  # green
+                cdg.tagdefs['DEFINITION'] = {'foreground': '#000000', 'background': ''}  # black
+        except AttributeError:
+            cdg = ic.ColorDelegator()
+            cdg.prog = re.compile(r'\b(?P<MYGROUP>tkinter)\b|' + ic.make_pat(), re.S)
+            cdg.idprog = re.compile(r'\s+(\w+)', re.S)
 
-        cdg.tagdefs['MYGROUP'] = {'foreground': '#7F7F7F', 'background': ''}
-        
-        # For platforms with malfunctioning idlelibs, force the standard colors
-        if platform.system() == "Darwin":
-            cdg.tagdefs['COMMENT']    = {'foreground': '#dd0000', 'background': ''}  # red
-            cdg.tagdefs['KEYWORD']    = {'foreground': '#F2A061', 'background': ''}  # orange
-            cdg.tagdefs['BUILTIN']    = {'foreground': '#900090', 'background': ''}  # purple
-            cdg.tagdefs['STRING']     = {'foreground': '#00aa00', 'background': ''}  # green
-            cdg.tagdefs['DEFINITION'] = {'foreground': '#000000', 'background': ''}  # black
+            cdg.tagdefs['MYGROUP'] = {'foreground': '#7F7F7F', 'background': ''}
+            
+            # For platforms with malfunctioning idlelibs, force the standard colors
+            if platform.system() == "Darwin":
+                cdg.tagdefs['COMMENT']    = {'foreground': '#dd0000', 'background': ''}  # red
+                cdg.tagdefs['KEYWORD']    = {'foreground': '#F2A061', 'background': ''}  # orange
+                cdg.tagdefs['BUILTIN']    = {'foreground': '#900090', 'background': ''}  # purple
+                cdg.tagdefs['STRING']     = {'foreground': '#00aa00', 'background': ''}  # green
+                cdg.tagdefs['DEFINITION'] = {'foreground': '#000000', 'background': ''}  # black
+    except Exception as e:
+        printlog(f"Error setting up color delegator: {e}")
+        messagebox.showerror("Syntax Highlighting Error", f"Error setting up color delegator for Python syntax highlighting: {e}\n\nBecause of this, Python syntax highlighting is disabled.")
+        cdg = None
+        syntaxHighlighting = False
 else:
     printlog("Platform does not support newer idlelibs, Python syntax highlighting is disabled")
 
