@@ -628,6 +628,11 @@ runinbackground()
 update_line_number()
 
 menu = tk.Menu(root)
+if platform.system() == "Darwin":
+    apple_menu = tk.Menu(menu, name="apple", tearoff=0)
+    menu.add_cascade(menu=apple_menu)
+    apple_menu.add_command(label="About Notepad==", command=about.about)
+    apple_menu.add_command(label="License", command=about.show_license)
 root.config(menu=menu)
 
 file_menu = tk.Menu(menu, tearoff=0)
