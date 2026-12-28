@@ -9,9 +9,9 @@ if [ "$1" == "clean" ]; then
     exit
 fi
 
-if [ -f "Makefile"  || -d "dist" ]; then
-    make clean
-    rm Makefile
+if [[ -f "Makefile" || -d "dist" || -d "build" ]]; then
+    make -f Makefile.in clean
+    rm -f Makefile
     echo "done"
 fi
 
