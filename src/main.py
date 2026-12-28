@@ -628,6 +628,10 @@ runinbackground()
 update_line_number()
 
 menu = tk.Menu(root)
+if platform.system() == "Darwin":
+    apple_menu = tk.Menu(menu, name="apple", tearoff=0)
+    menu.add_cascade(menu=apple_menu)
+    apple_menu.add_command(label="About Notepad==", command=about.about)
 root.config(menu=menu)
 
 file_menu = tk.Menu(menu, tearoff=0)
@@ -712,7 +716,8 @@ window_menu.add_command(label="Close", command=exit_handler)
 help_menu = tk.Menu(menu, tearoff=0)
 about_menu = help_menu
 menu.add_cascade(label="Help", menu=help_menu)
-about_menu.add_command(label="About Notepad==", command=about.about)
+if not platform.system() == "Darwin":
+    about_menu.add_command(label="About Notepad==", command=about.about)
 about_menu.add_command(label="License", command=about.show_license)
 
 # Separate context menus not linked to menu bar

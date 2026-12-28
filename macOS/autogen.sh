@@ -106,8 +106,8 @@ else
 fi
 
 if printf '%s\n' "$@" | grep -q -- "--patch-stock-python"; then
-    echo "done"
     printf "Patching stock macOS Python Tcl/Tk..."
     TK_VERSION="${TK_VERSION:-8.6.18}"
     find "dist/Notepad==.app" -type f \( -name '*.tcl' -o -name 'init.tcl' \) -exec sed -i '' -E "s/(package require -exact (Tcl|Tk) +)[0-9]+\.[0-9]+\.[0-9]+/\1$TK_VERSION/g" {} +
+    echo "done"
 fi
