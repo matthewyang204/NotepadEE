@@ -9,9 +9,9 @@ if [ "$1" == "clean" ]; then
     exit
 fi
 
-if [ "$1" == "rebuild" ]; then
-    echo "Received 'rebuild' argument, removing everything copied over for building and then doing a fresh build..."
+if [ -f "Makefile"  || -d "dist" ]; then
     make clean
+    rm Makefile
     echo "done"
 fi
 
