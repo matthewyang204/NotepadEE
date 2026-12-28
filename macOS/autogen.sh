@@ -38,6 +38,9 @@ echo "done"
 echo "Configuring build..."
 ./configure "$@"
 
+# If running on macOS arm64, download arm64 build of ccache to avoid Intel crap
+./arm64-apple-darwin-ccache-setup.sh
+
 # Check if the configure command was successful
 if [ $? -eq 0 ]; then
     echo "Configuration successful. Proceeding to build..."
