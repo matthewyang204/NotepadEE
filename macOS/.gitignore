@@ -1,7 +1,2 @@
-# macOS build items copied during progress
-/configure
+# macOS build items
 /Makefile
-/Notepad.png
-/notepadee.desktop
-/requirements-3.4.txt
-/requirements.txt

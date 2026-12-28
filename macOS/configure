@@ -123,6 +123,7 @@ echo "done"
 
 # Patch the files
 echo "Creating a usable Makefile..."
+cp Makefile.in Makefile
 sed -i '' "s#@gettext@#$gettext_path#g" Makefile
 sed -i '' "s#@tcl-tk8@#$tcltk_path#g" Makefile
 
