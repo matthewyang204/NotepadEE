@@ -46,12 +46,12 @@ echo "done"
 # Patch the files
 echo "Setting up build files..."
 echo "Copying configure script..."
-cp patches/configure ./
+cp buildfiles/configure ./
 echo "Copying Makefile..."
-cp patches/Makefile ./
+cp buildfiles/Makefile ./
 echo "Copying requirements..."
-cp patches/requirements.txt ./
-cp patches/requirements-3.4.txt ./
+cp buildfiles/requirements.txt ./
+cp buildfiles/requirements-3.4.txt ./
 echo "done"
 
 # Debugging exit to check if files have been properly patched
